@@ -1,0 +1,11 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Foco sempre visível para navegação por teclado */
+:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+.btn { @apply inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium disabled:opacity-50; }
+.btn-primary { @apply btn bg-slate-900 text-white hover:bg-slate-700; }
+.btn-secondary { @apply btn border border-slate-300 bg-white text-slate-800 hover:bg-slate-100; }
+.input { @apply w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm; }
+.label { @apply block text-sm font-medium text-slate-700 mb-1; }

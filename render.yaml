@@ -1,0 +1,32 @@
+# Blueprint do Render (plano gratuito). Segredos marcados com sync:false são preenchidos no painel.
+services:
+  - type: web
+    name: biblioteca-tese
+    runtime: docker
+    plan: free
+    region: oregon
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: prod
+      - key: STORAGE_BACKEND
+        value: supabase
+      - key: SUPABASE_BUCKET
+        value: pdfs
+      - key: RUN_WORKER_IN_PROCESS
+        value: "true"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
+      - key: PUBLIC_URL
+        sync: false
+      - key: INITIAL_USER_EMAIL
+        sync: false
+      - key: INITIAL_USER_PASSWORD
+        sync: false
