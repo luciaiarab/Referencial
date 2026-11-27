@@ -25,6 +25,7 @@ Biblioteca de PDFs para o referencial teórico de uma tese (usuária única). In
   - Reextração substitui só anotações com `pdf_xref` (as do PDF); nunca apaga IA/aceitas.
   - Metadados com `metadata_source='manual'` nunca são sobrescritos pela reextração.
 - Autenticação (`app/security.py`): Argon2id, sessão no servidor (tabela `sessions`, token guardado como SHA-256), cookie `httpOnly; SameSite=Strict; Secure` (em prod), CSRF double-submit (`X-CSRF-Token` = `sessions.csrf_token`), bloqueio após 5 falhas em 15 min por e-mail ou IP. Sem cadastro pela interface.
+- Senha: `POST /api/auth/password` (troca encerra as outras sessões). A usuária criada no deploy (`INITIAL_USER_*`) recebe `must_change_password=true` e a interface exige a troca no primeiro acesso (Render free não tem terminal).
 - Supabase: migração `0002_rls` liga RLS sem policies e revoga `anon/authenticated` em todas as tabelas (a Data API do Supabase não enxerga nada).
 
 ## Comandos
@@ -69,6 +70,12 @@ Ver `.env.example`. Principais: `DATABASE_URL` (prefixo `postgresql+psycopg://`;
 | 2026-11 | Modelo de IA mais barato (Claude Haiku 5.5) no M3 | Pedido da usuária; textos são públicos; validação literal protege a fidelidade |
 | 2026-11 | Limite de upload 50 MB | Limite do Supabase free; acervo são artigos de periódicos |
 | 2026-11 | Anotações via Google Drive | Comentários do Drive web NÃO ficam no PDF (ficam no Drive); marca-texto do app Android fica no PDF como Ink → `ink_highlight`. Importar comentários via API do Drive é opção futura |
+
+## Produção (estado atual)
+
+- Supabase: projeto `zptjuulrkjhbovabdlyx` (us-east-2). A aplicação conecta com o papel dedicado `referencial_app` (dono das tabelas que cria; `search_path = public, extensions`) pelo Session pooler `aws-0-us-east-2.pooler.supabase.com:5432`, usuário `referencial_app.zptjuulrkjhbovabdlyx`. Extensões `unaccent`/`pgcrypto` no schema `extensions`. Bucket `pdfs` privado, 50 MB, só `application/pdf`.
+- Render: serviço web gratuito (Docker, região ohio), deploy automático a cada push na `main`. Segredos só nas variáveis do Render.
+- Ambiente de nuvem do Claude `referencial`: libera `api.supabase.com` e `api.render.com`, com as chaves de API injetadas pelo proxy (nunca aparecem no código nem no chat).
 
 ## Limitações conhecidas (plano gratuito)
 

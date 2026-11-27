@@ -121,3 +121,43 @@ def test_supabase_data_api_roles_cannot_read_tables(db):
         finally:
             db.rollback()
             db.execute(text("RESET ROLE"))
+
+
+def test_change_password_flow(client, anon, db):
+    from app.models import User
+    from sqlalchemy import select
+
+    u = db.scalar(select(User))
+    u.must_change_password = True
+    db.commit()
+    assert client.get("/api/auth/me").json()["must_change_password"] is True
+    r = client.post("/api/auth/password", json={"current_password": "errada-errada", "new_password": "nova-senha-segura-1"})
+    assert r.status_code == 400
+    r = client.post("/api/auth/password", json={"current_password": PASSWORD, "new_password": "curta"})
+    assert r.status_code == 422
+    # outra sessão aberta deve ser encerrada após a troca
+    other = anon.post("/api/auth/login", json={"email": EMAIL, "password": PASSWORD})
+    assert other.status_code == 200
+    r = client.post("/api/auth/password", json={"current_password": PASSWORD, "new_password": "nova-senha-segura-1"})
+    assert r.status_code == 200
+    assert client.get("/api/auth/me").json()["must_change_password"] is False
+    assert anon.get("/api/documents").status_code == 401
+    assert anon.post("/api/auth/login", json={"email": EMAIL, "password": "nova-senha-segura-1"}).status_code == 200
+
+
+def test_bootstrap_requires_password_change(monkeypatch, db):
+    from sqlalchemy import select, text
+
+    from app.cli import bootstrap
+    from app.models import User
+
+    db.execute(text("TRUNCATE users CASCADE"))
+    db.commit()
+    monkeypatch.setenv("INITIAL_USER_EMAIL", "Nova@Exemplo.org")
+    monkeypatch.setenv("INITIAL_USER_PASSWORD", "provisoria-123456")
+    bootstrap()
+    db.expire_all()
+    u = db.scalar(select(User))
+    assert u.email == "nova@exemplo.org" and u.must_change_password is True
+    bootstrap()  # segunda execução não cria outra usuária
+    assert len(db.scalars(select(User)).all()) == 1

@@ -4,7 +4,7 @@ services:
     name: biblioteca-tese
     runtime: docker
     plan: free
-    region: oregon
+    region: ohio  # mesma região do Supabase (us-east-2)
     healthCheckPath: /api/health
     autoDeploy: true
     envVars:

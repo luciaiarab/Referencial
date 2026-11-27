@@ -1,17 +1,19 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import ReactDOM from "react-dom/client";
-import { BrowserRouter, Link, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import "./index.css";
 import { api } from "./api";
 import LoginPage from "./pages/LoginPage";
 import LibraryPage from "./pages/LibraryPage";
 import DocumentPage from "./pages/DocumentPage";
+import ChangePasswordPage from "./pages/ChangePasswordPage";
 
-type Me = { email: string } | null;
+type Me = { email: string; must_change_password?: boolean } | null;
 const AuthCtx = createContext<{ me: Me; setMe: (m: Me) => void }>({ me: null, setMe: () => {} });
 export const useAuth = () => useContext(AuthCtx);
 
 function App() {
+  const nav = useNavigate();
   const [me, setMe] = useState<Me>(null);
   const [loading, setLoading] = useState(true);
 
@@ -31,6 +33,10 @@ function App() {
     <AuthCtx.Provider value={{ me, setMe }}>
       {!me ? (
         <LoginPage />
+      ) : me.must_change_password ? (
+        <main className="px-4 py-12">
+          <ChangePasswordPage forced onDone={() => setMe({ ...me, must_change_password: false })} />
+        </main>
       ) : (
         <>
           <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:p-2 focus:bg-white">
@@ -43,6 +49,9 @@ function App() {
               </Link>
               <div className="flex items-center gap-3 text-sm">
                 <span className="hidden text-slate-600 sm:inline">{me.email}</span>
+                <button className="btn-secondary" onClick={() => nav("/conta/senha")}>
+                  Alterar senha
+                </button>
                 <button
                   className="btn-secondary"
                   onClick={async () => {
@@ -59,6 +68,7 @@ function App() {
             <Routes>
               <Route path="/" element={<LibraryPage />} />
               <Route path="/documentos/:id" element={<DocumentPage />} />
+              <Route path="/conta/senha" element={<ChangePasswordPage forced={false} onDone={() => nav("/")} />} />
               <Route path="*" element={<Navigate to="/" />} />
             </Routes>
           </main>

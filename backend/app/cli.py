@@ -37,7 +37,8 @@ def bootstrap() -> None:
             print("Nenhuma usuária cadastrada. Defina INITIAL_USER_EMAIL e INITIAL_USER_PASSWORD.")
             return
         try:
-            db.add(User(email=email, password_hash=hash_password(pw)))
+            # Senha provisória: a troca é exigida no primeiro acesso
+            db.add(User(email=email, password_hash=hash_password(pw), must_change_password=True))
         except ValueError as e:
             sys.exit(str(e))
         db.commit()
