@@ -82,6 +82,9 @@ Ver `.env.example`. Principais: `DATABASE_URL` (prefixo `postgresql+psycopg://`;
 
 - Supabase: projeto `zptjuulrkjhbovabdlyx` (us-east-2). A aplicação conecta com o papel dedicado `referencial_app` (dono das tabelas que cria; `search_path = public, extensions`) pelo Session pooler `aws-0-us-east-2.pooler.supabase.com:5432`, usuário `referencial_app.zptjuulrkjhbovabdlyx`. Extensões `unaccent`/`pgcrypto` no schema `extensions`. Bucket `pdfs` privado, 50 MB, só `application/pdf`.
 - Render: serviço web gratuito (Docker, região ohio), deploy automático a cada push na `main`. Segredos só nas variáveis do Render.
+- O deploy automático do Render (push na `main`) não disparou nos testes: após o push, iniciar o deploy pela API (`POST https://api.render.com/v1/services/srv-dc4omoc9v7es73fqrag0/deploys`) e acompanhar até `live`.
+- Manutenção de dados pela Management API do Supabase: o papel `postgres` não tem acesso às tabelas da aplicação; usar `grant referencial_app to postgres; set role referencial_app; …; reset role; revoke referencial_app from postgres;` na mesma consulta.
+- Commits com identidade genérica (`Biblioteca Referencial <noreply@users.noreply.github.com>`), sem e-mail pessoal.
 - Ambiente de nuvem do Claude `referencial`: libera `api.supabase.com` e `api.render.com`, com as chaves de API injetadas pelo proxy (nunca aparecem no código nem no chat).
 
 ## Limitações conhecidas (plano gratuito)
