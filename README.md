@@ -1,4 +1,4 @@
-# Biblioteca da Tese
+# Biblioteca Referencial
 
 Biblioteca de PDFs com suas anotações extraídas, busca sem acentos e (nos próximos marcos) destaques sugeridos pela IA com citação literal verificada.
 

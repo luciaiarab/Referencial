@@ -111,7 +111,7 @@ def test_manual_edit_survives_reprocess(client, db):
     drain(db)
     d = client.get(f"/api/documents/{did}").json()
     assert d["title"] == "Título editado" and d["authors"] == ["Fulana de Tal"]
-    assert d["tags"] == ["cap1"] and d["reading_status"] == "lido"
+    assert "cap1" in d["tags"] and d["reading_status"] == "lido"
     assert d["annotation_counts"] == {"autora": 4}  # reextração não duplica anotações
     assert client.get("/api/documents", params={"tag": "cap1"}).json()["total"] == 1
     assert client.get("/api/documents", params={"author": "Fulana de Tal"}).json()["total"] == 1

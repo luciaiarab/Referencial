@@ -21,7 +21,9 @@ from .pipeline import process_document
 
 log = logging.getLogger(__name__)
 STALE_AFTER = timedelta(minutes=15)
-HANDLERS = {"extracao": process_document}
+from .ai.analysis import analyze_document  # noqa: E402
+
+HANDLERS = {"extracao": process_document, "ia": analyze_document}
 
 
 def _now() -> datetime:
@@ -78,8 +80,10 @@ def run_one(db: Session) -> bool:
         db.rollback()
         job = db.get(ProcessingJob, job.id)
         job.error = f"{type(e).__name__}: {e}"[:2000]
-        doc = db.get(Document, job.document_id) if job.document_id else None
-        if job.attempts < job.max_attempts:
+        # Só a extração muda o status do documento; falha da IA não "quebra" o documento.
+        doc = db.get(Document, job.document_id) if job.document_id and job.kind == "extracao" else None
+        permanent = job.kind == "ia" and isinstance(e, RuntimeError)  # sem chave, recusa, escaneado: não insistir
+        if job.attempts < job.max_attempts and not permanent:
             job.status = "pendente"
             job.run_after = _now() + timedelta(seconds=30 * 2 ** job.attempts)
             if doc:

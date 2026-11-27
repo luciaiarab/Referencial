@@ -45,7 +45,7 @@ function App() {
           <header className="border-b bg-white">
             <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
               <Link to="/" className="text-lg font-semibold">
-                Biblioteca da Tese
+                Biblioteca Referencial
               </Link>
               <div className="flex items-center gap-3 text-sm">
                 <span className="hidden text-slate-600 sm:inline">{me.email}</span>

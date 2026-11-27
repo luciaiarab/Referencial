@@ -184,3 +184,33 @@ class ProcessingJob(Base):
     locked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class AiAnalysis(Base):
+    """Análise da IA por documento. Tudo aqui é origem 'ia'; citações só depois de validadas."""
+
+    __tablename__ = "ai_analyses"
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    document_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"), index=True)
+    model: Mapped[str] = mapped_column(String(64))
+    summary: Mapped[str | None] = mapped_column(Text)
+    central_argument: Mapped[str | None] = mapped_column(Text)
+    contribution_type: Mapped[str | None] = mapped_column(String(32))
+    concepts: Mapped[list] = mapped_column(JSONB, default=list)  # só com trecho literal validado
+    insights: Mapped[list] = mapped_column(JSONB, default=list)
+    questions: Mapped[list] = mapped_column(JSONB, default=list)
+    discarded: Mapped[list] = mapped_column(JSONB, default=list)  # trechos não localizados (auditoria)
+    stats: Mapped[dict] = mapped_column(JSONB, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class UsageLog(Base):
+    __tablename__ = "usage_logs"
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    document_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("documents.id", ondelete="SET NULL"), index=True)
+    purpose: Mapped[str] = mapped_column(String(32))
+    model: Mapped[str] = mapped_column(String(64))
+    input_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    output_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    cost_usd: Mapped[float] = mapped_column(default=0.0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

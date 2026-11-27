@@ -8,10 +8,11 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from .extraction.crossref import fetch_crossref
+from .extraction.keywords import find_keywords, tag_key
 from .extraction.language import detect_language
 from .extraction.metadata import guess_metadata, name_key
 from .extraction.pdf import extract_pdf
-from .models import Annotation, Author, Document, Page
+from .models import AiAnalysis, Annotation, Author, Document, Page, ProcessingJob, Tag
 from .storage import get_storage
 
 log = logging.getLogger(__name__)
@@ -37,6 +38,25 @@ def get_or_create_authors(db: Session, names: list[str]) -> list[Author]:
 def set_authors(db: Session, doc: Document, names: list[str]) -> None:
     doc.authors = get_or_create_authors(db, names)
     doc.authors_text = "; ".join(a.name for a in doc.authors) or None
+
+
+def add_keyword_tags(db: Session, doc: Document, keywords: list[str]) -> None:
+    """Palavras-chave viram tags (somadas às tags que a autora já pôs; nunca remove nenhuma)."""
+    current = {tag_key(t.name) for t in doc.tags}
+    all_tags = db.scalars(select(Tag)).all()
+    by_key = {tag_key(t.name): t for t in all_tags}
+    for kw in keywords:
+        k = tag_key(kw)
+        if not k or k in current:
+            continue
+        tag = by_key.get(k)
+        if tag is None:
+            tag = Tag(name=kw[:120])
+            db.add(tag)
+            db.flush()
+            by_key[k] = tag
+        doc.tags.append(tag)
+        current.add(k)
 
 
 def apply_crossref(db: Session, doc: Document, data: dict) -> None:
@@ -115,6 +135,9 @@ def process_document(db: Session, doc_id: uuid.UUID) -> None:
             if cr:
                 apply_crossref(db, doc, cr)
 
+    # Palavras-chave do artigo viram tags
+    add_keyword_tags(db, doc, find_keywords([p.text for p in ex.pages], ex.metadata))
+
     # Duplicata por DOI (o hash já foi barrado antes do upload)
     if doc.doi:
         other = db.scalar(select(Document.id).where(Document.doi == doc.doi, Document.id != doc.id).limit(1))
@@ -127,5 +150,16 @@ def process_document(db: Session, doc_id: uuid.UUID) -> None:
         details.append("Já existe na biblioteca um documento com o mesmo DOI.")
     doc.status = "pronto"
     doc.status_detail = " ".join(details) or None
+
+    # Análise da IA automática (uma vez por documento; depois só sob demanda)
+    from .ai.analysis import ai_available
+    from .config import get_settings
+
+    has_analysis = db.scalar(select(AiAnalysis.id).where(AiAnalysis.document_id == doc.id).limit(1))
+    pending_ai = db.scalar(select(ProcessingJob.id).where(
+        ProcessingJob.document_id == doc.id, ProcessingJob.kind == "ia", ProcessingJob.status.in_(("pendente", "executando"))
+    ).limit(1))
+    if get_settings().ai_auto_run and ai_available()[0] and not ex.is_scanned and not has_analysis and not pending_ai:
+        db.add(ProcessingJob(document_id=doc.id, kind="ia", status="pendente"))
     db.commit()
     log.info("Documento %s processado: %d páginas, %d anotações", doc.id, ex.page_count, len(ex.annotations))

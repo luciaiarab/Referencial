@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import AiPanel from "../components/AiPanel";
 import { ANNOT_LABEL, Annotation, api, Doc, READING_LABEL, STATUS_LABEL } from "../api";
 import { Badge } from "./LibraryPage";
 
@@ -10,6 +11,7 @@ export default function DocumentPage() {
   const [doc, setDoc] = useState<Doc | null>(null);
   const [anns, setAnns] = useState<Annotation[]>([]);
   const [editing, setEditing] = useState(false);
+  const [show, setShow] = useState<"ambas" | "minhas" | "ia">("ambas");
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
 
@@ -102,6 +104,18 @@ export default function DocumentPage() {
           </section>
         )}
 
+        <fieldset className="flex flex-wrap items-center gap-2 text-sm">
+          <legend className="sr-only">Mostrar anotações por origem</legend>
+          <span className="font-medium">Mostrar:</span>
+          {([["ambas", "Minhas e da IA"], ["minhas", "Só as minhas"], ["ia", "Só da IA"]] as const).map(([v, l]) => (
+            <label key={v} className={`cursor-pointer rounded-full border px-3 py-1 ${show === v ? "border-slate-900 bg-slate-900 text-white" : "bg-white"}`}>
+              <input type="radio" name="origem" value={v} checked={show === v} onChange={() => setShow(v)} className="sr-only" />
+              {l}
+            </label>
+          ))}
+        </fieldset>
+
+        {show !== "ia" && (
         <section aria-labelledby="minhas">
           <h2 id="minhas" className="flex items-center gap-2 font-semibold">
             <span className="inline-block h-3 w-3 rounded-full bg-autora" aria-hidden /> Minhas anotações ({mine.length})
@@ -111,13 +125,9 @@ export default function DocumentPage() {
             {mine.map((a) => <AnnotationCard key={a.id} a={a} />)}
           </ol>
         </section>
+        )}
 
-        <section aria-labelledby="ia">
-          <h2 id="ia" className="flex items-center gap-2 font-semibold">
-            <span className="inline-block h-3 w-3 rounded-full bg-ia" aria-hidden /> Sugestões da IA ({ai.length})
-          </h2>
-          <p className="mt-2 text-sm text-slate-600">Os destaques sugeridos pela IA chegam no marco 3 e aparecerão aqui, sempre separados dos seus.</p>
-        </section>
+        {show !== "minhas" && doc.status === "pronto" && <AiPanel docId={doc.id} suggestions={ai} onChanged={load} />}
       </div>
 
       <aside className="space-y-3 text-sm">
@@ -134,7 +144,15 @@ export default function DocumentPage() {
           <dt className="font-medium">Arquivo</dt>
           <dd className="break-all">{doc.original_filename} ({doc.file_size < 1048576 ? `${Math.max(1, Math.round(doc.file_size / 1024))} KB` : `${(doc.file_size / 1048576).toFixed(1)} MB`})</dd>
           <dt className="font-medium">Tags</dt>
-          <dd>{doc.tags.length ? doc.tags.map((t) => `#${t}`).join(" ") : "—"}</dd>
+          <dd className="flex flex-wrap gap-1">
+            {doc.tags.length
+              ? doc.tags.map((t) => (
+                  <Link key={t} to={`/?tag=${encodeURIComponent(t)}`} className="rounded bg-slate-100 px-1.5 py-0.5 hover:underline" title="Ver artigos com esta tag">
+                    #{t}
+                  </Link>
+                ))
+              : "—"}
+          </dd>
           {doc.last_job?.error && (<><dt className="font-medium">Último erro</dt><dd className="text-red-800">{doc.last_job.error}</dd></>)}
         </dl>
       </aside>

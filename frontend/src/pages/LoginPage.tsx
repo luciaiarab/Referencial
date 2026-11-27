@@ -27,7 +27,7 @@ export default function LoginPage() {
     <main className="flex min-h-screen items-center justify-center px-4">
       <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-lg border bg-white p-6 shadow-sm" aria-labelledby="titulo-login">
         <h1 id="titulo-login" className="text-xl font-semibold">
-          Biblioteca da Tese
+          Biblioteca Referencial
         </h1>
         <div>
           <label htmlFor="email" className="label">

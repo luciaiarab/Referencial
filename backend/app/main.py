@@ -13,7 +13,7 @@ from sqlalchemy import text
 
 from .config import get_settings
 from .db import session_factory
-from .routers import auth, documents, storage_local
+from .routers import ai, auth, documents, storage_local
 from .security import require_user
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -35,7 +35,7 @@ async def lifespan(app: FastAPI):
 def create_app() -> FastAPI:
     s = get_settings()
     app = FastAPI(
-        title="Biblioteca da Tese",
+        title="Biblioteca Referencial",
         lifespan=lifespan,
         docs_url=None if s.is_prod else "/api/docs",
         redoc_url=None,
@@ -47,6 +47,7 @@ def create_app() -> FastAPI:
     protected = [Depends(require_user)]
     app.include_router(auth.protected)
     app.include_router(documents.router, dependencies=protected)
+    app.include_router(ai.router, dependencies=protected)
     app.include_router(storage_local.router, dependencies=protected)
 
     @app.get("/api/health")

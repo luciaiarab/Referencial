@@ -1,4 +1,4 @@
-# CLAUDE.md — Biblioteca da Tese
+# CLAUDE.md — Biblioteca Referencial
 
 Biblioteca de PDFs para o referencial teórico de uma tese (usuária única). Interface e mensagens em **português do Brasil**; trechos citados sempre no **idioma original**.
 
@@ -24,6 +24,10 @@ Biblioteca de PDFs para o referencial teórico de uma tese (usuária única). In
   - `ink_highlight`: traço à mão largo ou translúcido (marca-texto do app Android do Google Drive) — texto sob o traço; limites aproximados (avisado na interface).
   - Reextração substitui só anotações com `pdf_xref` (as do PDF); nunca apaga IA/aceitas.
   - Metadados com `metadata_source='manual'` nunca são sobrescritos pela reextração.
+  - Palavras-chave (`app/extraction/keywords.py`: "Palavras-chave", "Keywords", "Palabras clave", "Mots-clés" nas 3 primeiras páginas + metadados do PDF) viram **tags** automaticamente. Tags são somadas, nunca removidas; comparação sem acento/caixa (`tag_key`).
+- IA (`app/ai/`): `analysis.py` monta o prompt com o texto das páginas **idêntico** ao usado na validação (`locate.build_index`: palavras normalizadas, hifenização desfeita), chama `claude-haiku-5-5` com saída estruturada (Pydantic `Analise`: resumo, argumento central, tipo de contribuição, conceitos com definição do autor, destaques por função, pontos de atenção, perguntas). Cada trecho passa por `locate()` (busca exata, sem diferença de caixa, sem reticências, mín. 12 caracteres); se não achar → vai para `discarded`. Destaques válidos viram `Annotation(origin='ia', status='sugerida')`; os que repetem marcação da autora são omitidos. Consumo em `usage_logs` (preço por modelo em `PRICES`). Tarefa `ia` na fila roda automaticamente após a extração (uma vez por documento) se `ANTHROPIC_API_KEY` existir; falha da IA nunca muda o status do documento.
+  - Aceitar (`POST /api/annotations/{id}/accept`) cria anotação `autora` com `accepted_from_ai=true` + `source_annotation_id`; a sugestão fica `aceita`. Rejeitar → `rejeitada` (não volta em reanálises).
+  - Nos testes, `call_model` é substituído por um falso (`tests/test_ai.py`); nenhum teste chama a API real.
 - Autenticação (`app/security.py`): Argon2id, sessão no servidor (tabela `sessions`, token guardado como SHA-256), cookie `httpOnly; SameSite=Strict; Secure` (em prod), CSRF double-submit (`X-CSRF-Token` = `sessions.csrf_token`), bloqueio após 5 falhas em 15 min por e-mail ou IP. Sem cadastro pela interface.
 - Senha: `POST /api/auth/password` (troca encerra as outras sessões). A usuária criada no deploy (`INITIAL_USER_*`) recebe `must_change_password=true` e a interface exige a troca no primeiro acesso (Render free não tem terminal).
 - Supabase: migração `0002_rls` liga RLS sem policies e revoga `anon/authenticated` em todas as tabelas (a Data API do Supabase não enxerga nada).
@@ -51,7 +55,7 @@ Nova migração: criar `backend/alembic/versions/000N_nome.py` com `revision`/`d
 
 ## Variáveis de ambiente
 
-Ver `.env.example`. Principais: `DATABASE_URL` (prefixo `postgresql+psycopg://`; no Supabase usar o **Session pooler**, IPv4), `APP_ENV=prod`, `SECRET_KEY`, `STORAGE_BACKEND=supabase`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `SUPABASE_BUCKET`, `MAX_UPLOAD_MB` (50 no plano gratuito do Supabase), `INITIAL_USER_EMAIL`/`INITIAL_USER_PASSWORD` (só no primeiro deploy), `CROSSREF_MAILTO` (opcional), `AI_ENABLED`, `ANTHROPIC_API_KEY` (M3).
+Ver `.env.example`. Principais: `DATABASE_URL` (prefixo `postgresql+psycopg://`; no Supabase usar o **Session pooler**, IPv4), `APP_ENV=prod`, `SECRET_KEY`, `STORAGE_BACKEND=supabase`, `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `SUPABASE_BUCKET`, `MAX_UPLOAD_MB` (50 no plano gratuito do Supabase), `INITIAL_USER_EMAIL`/`INITIAL_USER_PASSWORD` (só no primeiro deploy), `CROSSREF_MAILTO` (opcional), `AI_ENABLED` (padrão true), `ANTHROPIC_API_KEY` (sem ela a IA fica indisponível e a interface avisa), `AI_MODEL` (padrão `claude-haiku-5-5`), `AI_AUTO_RUN`.
 
 ## Testes e fixtures
 
@@ -69,6 +73,9 @@ Ver `.env.example`. Principais: `DATABASE_URL` (prefixo `postgresql+psycopg://`;
 | 2026-11 | Login e-mail + senha (sem TOTP) | Pedido da usuária |
 | 2026-11 | Modelo de IA mais barato (Claude Haiku 5.5) no M3 | Pedido da usuária; textos são públicos; validação literal protege a fidelidade |
 | 2026-11 | Limite de upload 50 MB | Limite do Supabase free; acervo são artigos de periódicos |
+| 2026-11 | Nome: "Biblioteca Referencial" | Pedido da usuária |
+| 2026-11 | Palavras-chave dos artigos viram tags | Pedido da usuária: navegar por artigos relacionados pelas palavras-chave |
+| 2026-11 | M3 antecipado: análise da IA com pontos de atenção e perguntas | Pedido da usuária: a IA deve complementar a leitura dela |
 | 2026-11 | Anotações via Google Drive | Comentários do Drive web NÃO ficam no PDF (ficam no Drive); marca-texto do app Android fica no PDF como Ink → `ink_highlight`. Importar comentários via API do Drive é opção futura |
 
 ## Produção (estado atual)
@@ -86,6 +93,6 @@ Ver `.env.example`. Principais: `DATABASE_URL` (prefixo `postgresql+psycopg://`;
 
 - [x] M1: infraestrutura, login, upload, extração (metadados, texto, anotações), listagem/filtros/busca
 - [ ] M2: leitor PDF.js com anotações sobrepostas e filtros minhas/IA, notas livres
-- [ ] M3: IA (resumo, conceitos, destaques) com validação literal, aceitar/rejeitar/editar, custo
+- [x] M3: IA (resumo, conceitos, destaques, pontos de atenção, perguntas) com validação literal, aceitar/rejeitar, custo — falta: editar o texto de um destaque, teto de gasto mensal
 - [ ] M4: embeddings multilíngues, relações, grafo
 - [ ] M5: conceitos, capítulos, exportações (Markdown, BibTeX, CSL JSON), backup

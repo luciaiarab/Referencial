@@ -120,7 +120,12 @@ export default function LibraryPage() {
                 {d.is_scanned && <Badge tone="amber">Escaneado</Badge>}
                 {d.duplicate_of && <Badge tone="amber">DOI duplicado</Badge>}
                 {!!d.annotation_counts.autora && <Badge tone="autora">{d.annotation_counts.autora} minhas anotações</Badge>}
-                {d.tags.map((t) => <Badge key={t}>#{t}</Badge>)}
+                {!!d.annotation_counts.ia && <Badge tone="ia">{d.annotation_counts.ia} sugestões da IA</Badge>}
+                {d.tags.map((t) => (
+                  <button key={t} type="button" onClick={() => setFilter("tag", t)} className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-800 hover:underline" title="Filtrar por esta tag">
+                    #{t}
+                  </button>
+                ))}
               </div>
             </li>
           ))}

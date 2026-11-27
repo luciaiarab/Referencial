@@ -44,9 +44,11 @@ class Settings(BaseSettings):
     crossref_mailto: str = ""
     crossref_enabled: bool = True
 
-    # IA (M3)
-    ai_enabled: bool = False
+    # IA (M3). A chave é lida pelo SDK da variável ANTHROPIC_API_KEY.
+    ai_enabled: bool = True
     anthropic_api_key: str = ""
+    ai_model: str = "claude-haiku-5-5"
+    ai_auto_run: bool = True  # analisar automaticamente após a extração
 
     @property
     def is_prod(self) -> bool:

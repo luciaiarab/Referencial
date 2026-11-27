@@ -15,6 +15,7 @@ TEXTS = {
         "entendida aqui como o conjunto de práticas que aproximam a pesquisa do público não especialista. "
         "Argumenta-se que a metodologia de publicação precisa considerar a linguagem visual, a frequência "
         "das postagens e a avaliação contínua do engajamento. DOI: 10.1234/exemplo.2023.001\n\n"
+        "Palavras-chave: comunicação científica; redes sociais; divulgação científica; design.\n\n"
         "O estudo de caso envolveu três laboratórios universitários durante um semestre letivo, com "
         "observação participante e entrevistas semiestruturadas com as equipes responsáveis."
     ),
@@ -25,11 +26,13 @@ TEXTS = {
         "networks. Science communication is defined here as the deliberate translation of research "
         "findings for audiences outside academia. We argue that visual design choices shape how "
         "audiences perceive credibility, and that institutions rarely evaluate their strategies in a "
-        "systematic way. The sample included twelve university accounts observed over six months."
+        "systematic way.\n\nKeywords: science communication, social media, Design.\n\n"
+        "The sample included twelve university accounts observed over six months."
     ),
     "es": (
         "Comunicación científica en las redes sociales\n\n"
         "Lucía Ejemplo y Martín Muestra\n\n"
+        "Palabras clave: comunicación científica. Redes sociales. Universidades.\n\n"
         "Resumen. Este texto genérico analiza cómo los grupos de investigación diseñan su presencia en "
         "las plataformas digitales. La comunicación científica se entiende como el proceso mediante el "
         "cual la investigación llega a públicos no especializados. Sostenemos que el diseño visual y la "
