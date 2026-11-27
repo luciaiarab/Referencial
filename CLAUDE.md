@@ -76,6 +76,7 @@ Ver `.env.example`. Principais: `DATABASE_URL` (prefixo `postgresql+psycopg://`;
 | 2026-11 | Nome: "Biblioteca Referencial" | Pedido da usuária |
 | 2026-11 | Palavras-chave dos artigos viram tags | Pedido da usuária: navegar por artigos relacionados pelas palavras-chave |
 | 2026-11 | M3 antecipado: análise da IA com pontos de atenção e perguntas | Pedido da usuária: a IA deve complementar a leitura dela |
+| 2026-11 | IA pronta, mas **desativada** (sem `ANTHROPIC_API_KEY`) | Decisão da usuária: adiar o investimento. Para ativar: chave no Render (Environment) e redeploy |
 | 2026-11 | Anotações via Google Drive | Comentários do Drive web NÃO ficam no PDF (ficam no Drive); marca-texto do app Android fica no PDF como Ink → `ink_highlight`. Importar comentários via API do Drive é opção futura |
 
 ## Produção (estado atual)

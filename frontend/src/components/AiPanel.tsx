@@ -63,6 +63,9 @@ export default function AiPanel({ docId, suggestions, onChanged }: { docId: stri
 
   if (!data) return <p role="status" className="text-sm text-slate-600">Carregando análise da IA…</p>;
   const a = data.analysis;
+  if (!data.available && !a && suggestions.length === 0) {
+    return <p className="text-xs text-slate-500">Análise por IA desativada por enquanto (pode ser ativada no futuro).</p>;
+  }
   const pending = suggestions.filter((s) => s.status === "sugerida");
   const reviewed = suggestions.filter((s) => s.status !== "sugerida");
 
