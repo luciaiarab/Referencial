@@ -59,13 +59,17 @@ def test_keywords_three_languages():
     assert find_keywords([extract_pdf(make_text_pdf("pt", annotate=False)).pages[0].text]) == [
         "comunicação científica", "redes sociais", "divulgação científica", "design"]
     assert find_keywords([extract_pdf(make_text_pdf("en", annotate=False)).pages[0].text]) == [
-        "science communication", "social media", "design"]
+        "science communication", "social media", "Design"]
     assert find_keywords([extract_pdf(make_text_pdf("es", annotate=False)).pages[0].text]) == [
-        "comunicación científica", "redes sociales", "universidades"]
+        "comunicación científica", "Redes sociales", "Universidades"]
 
 
 def test_split_keywords_rejects_junk():
-    assert split_keywords("Design; https://x.org; 10 anos; UNESCO") == ["design", "UNESCO"]
+    assert split_keywords("Design; https://x.org; 10 anos; UNESCO") == ["Design", "UNESCO"]
+    # caso real: palavra-chave longa, ligadura tipográfica e quebra de linha com recuo
+    raw = "Engajamento público com a ciência e a tecnologia; Ciência e Sociedade;\n      Divulgação cientí\ufb01ca: teoria e modelos"
+    assert split_keywords(raw) == ["Engajamento público com a ciência e a tecnologia", "Ciência e Sociedade",
+                                   "Divulgação científica: teoria e modelos"]
 
 
 # ---------- fluxo da análise ----------
