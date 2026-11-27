@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, lazy, Suspense, useContext, useEffect, useState } from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import "./index.css";
@@ -7,6 +7,7 @@ import LoginPage from "./pages/LoginPage";
 import LibraryPage from "./pages/LibraryPage";
 import DocumentPage from "./pages/DocumentPage";
 import ChangePasswordPage from "./pages/ChangePasswordPage";
+const ReaderPage = lazy(() => import("./pages/ReaderPage"));
 
 type Me = { email: string; must_change_password?: boolean } | null;
 const AuthCtx = createContext<{ me: Me; setMe: (m: Me) => void }>({ me: null, setMe: () => {} });
@@ -68,6 +69,7 @@ function App() {
             <Routes>
               <Route path="/" element={<LibraryPage />} />
               <Route path="/documentos/:id" element={<DocumentPage />} />
+              <Route path="/documentos/:id/ler" element={<Suspense fallback={<p role="status">Carregando o leitor…</p>}><ReaderPage /></Suspense>} />
               <Route path="/conta/senha" element={<ChangePasswordPage forced={false} onDone={() => nav("/")} />} />
               <Route path="*" element={<Navigate to="/" />} />
             </Routes>

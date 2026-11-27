@@ -113,6 +113,9 @@ export default function LibraryPage() {
                 {d.year && ` · ${d.year}`}
               </p>
               {d.journal && <p className="text-sm italic text-slate-600">{d.journal}</p>}
+              {d.status === "pronto" && (
+                <Link to={`/documentos/${d.id}/ler`} className="mt-2 inline-block text-sm font-medium text-autora underline">Ler com anotações</Link>
+              )}
               <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
                 <Badge tone={d.status === "erro" ? "red" : d.status === "pronto" ? "green" : "amber"}>{STATUS_LABEL[d.status]}</Badge>
                 {d.language_name && <Badge>{d.language_name}</Badge>}

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import AiPanel from "../components/AiPanel";
+import DocNotes from "../components/DocNotes";
 import { ANNOT_LABEL, Annotation, api, Doc, READING_LABEL, STATUS_LABEL } from "../api";
 import { Badge } from "./LibraryPage";
 
@@ -79,7 +80,8 @@ export default function DocumentPage() {
         {error && <p role="alert" className="rounded bg-red-50 p-3 text-sm text-red-800">{error}</p>}
 
         <div className="flex flex-wrap gap-2">
-          <button className="btn-primary" onClick={openPdf} disabled={doc.status === "aguardando_upload"}>Abrir PDF</button>
+          <Link to={`/documentos/${doc.id}/ler`} className={`btn-primary ${doc.status !== "pronto" ? "pointer-events-none opacity-50" : ""}`} aria-disabled={doc.status !== "pronto"}>Ler com anotações</Link>
+          <button className="btn-secondary" onClick={openPdf} disabled={doc.status === "aguardando_upload"}>Baixar PDF</button>
           <button className="btn-secondary" onClick={() => setEditing((v) => !v)}>{editing ? "Cancelar edição" : "Editar metadados"}</button>
           <button className="btn-secondary" disabled={!doc.doi} onClick={() => action(() => api(`/api/documents/${id}/crossref`, { method: "POST" }), "Metadados atualizados pelo Crossref.")}>Buscar no Crossref</button>
           <button className="btn-secondary" disabled={busy} onClick={() => action(() => api(`/api/documents/${id}/reprocess`, { method: "POST" }), "Reprocessamento iniciado.")}>Reprocessar</button>
@@ -103,6 +105,8 @@ export default function DocumentPage() {
             <p className="mt-1 text-sm leading-relaxed text-slate-800">{doc.abstract}</p>
           </section>
         )}
+
+        <DocNotes docId={doc.id} />
 
         <fieldset className="flex flex-wrap items-center gap-2 text-sm">
           <legend className="sr-only">Mostrar anotações por origem</legend>

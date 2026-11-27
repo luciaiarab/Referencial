@@ -32,6 +32,8 @@ Biblioteca de PDFs para o referencial teórico de uma tese (usuária única). In
 - Senha: `POST /api/auth/password` (troca encerra as outras sessões). A usuária criada no deploy (`INITIAL_USER_*`) recebe `must_change_password=true` e a interface exige a troca no primeiro acesso (Render free não tem terminal).
 - Supabase: migração `0002_rls` liga RLS sem policies e revoga `anon/authenticated` em todas as tabelas (a Data API do Supabase não enxerga nada).
 
+- Leitor (M2, `frontend/src/pages/ReaderPage.tsx`, carregado sob demanda): PDF.js 4.10 (`src/pdf.ts`; worker servido pela app, `isEvalSupported: false`, arquivo baixado inteiro porque a URL assinada expira). Camadas por página: canvas → anotações (coordenadas PyMuPDF × zoom; autora = cor original + sublinhado azul sólido, IA = roxo tracejado) → camada de texto (seleção). Selecionar texto cria rascunho de **nota no trecho** (`POST /api/documents/{id}/passage-notes` → `Annotation` tipo `passage_note`, origin `autora`, `pdf_xref` NULL). Notas livres: tabela `document_notes` (`/api/documents/{id}/notes`, `/api/notes/{id}`). Só anotações criadas na plataforma podem ser editadas/apagadas; as do PDF não.
+
 ## Comandos
 
 ```bash
@@ -96,7 +98,7 @@ Ver `.env.example`. Principais: `DATABASE_URL` (prefixo `postgresql+psycopg://`;
 ## Marcos
 
 - [x] M1: infraestrutura, login, upload, extração (metadados, texto, anotações), listagem/filtros/busca
-- [ ] M2: leitor PDF.js com anotações sobrepostas e filtros minhas/IA, notas livres
+- [x] M2: leitor PDF.js com anotações sobrepostas e filtros minhas/IA, notas livres por documento e por trecho
 - [x] M3: IA (resumo, conceitos, destaques, pontos de atenção, perguntas) com validação literal, aceitar/rejeitar, custo — falta: editar o texto de um destaque, teto de gasto mensal
 - [ ] M4: embeddings multilíngues, relações, grafo
 - [ ] M5: conceitos, capítulos, exportações (Markdown, BibTeX, CSL JSON), backup

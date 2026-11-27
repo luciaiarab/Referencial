@@ -69,6 +69,7 @@ export interface Annotation {
   status: string;
   function: string | null;
   accepted_from_ai: boolean;
+  from_pdf: boolean;
 }
 
 export const STATUS_LABEL: Record<Doc["status"], string> = {
@@ -94,6 +95,7 @@ export const ANNOT_LABEL: Record<string, string> = {
   freetext: "Texto livre",
   ink: "Desenho à mão",
   ink_highlight: "Marca-texto à mão",
+  passage_note: "Nota no trecho",
   square: "Retângulo",
   circle: "Círculo",
 };

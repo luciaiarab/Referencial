@@ -126,12 +126,12 @@ class NotePatch(BaseModel):
 
 @router.patch("/annotations/{ann_id}")
 def edit_note(ann_id: uuid.UUID, body: NotePatch, db: Session = Depends(get_db)):
-    """Editar o seu comentário numa anotação sua (as do PDF são reimportadas do arquivo)."""
+    """Editar o seu comentário numa anotação feita na plataforma (as do PDF são reimportadas do arquivo)."""
     a = db.get(Annotation, ann_id)
     if not a:
         raise HTTPException(404, "Anotação não encontrada.")
     if a.origin != "autora" or a.pdf_xref is not None:
-        raise HTTPException(409, "Só é possível editar o comentário de destaques aceitos da IA.")
+        raise HTTPException(409, "Anotações que vieram do PDF não podem ser alteradas aqui; edite no arquivo e reprocesse.")
     a.comment = (body.comment or "").strip() or None
     db.commit()
     return {"ok": True}

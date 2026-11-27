@@ -352,6 +352,7 @@ def list_annotations(doc_id: uuid.UUID, origin: str | None = None, db: Session =
             "status": a.status,
             "function": a.function,
             "accepted_from_ai": a.accepted_from_ai,
+            "from_pdf": a.pdf_xref is not None,
         }
         for a in rows
     ]

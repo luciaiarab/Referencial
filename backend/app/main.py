@@ -13,7 +13,7 @@ from sqlalchemy import text
 
 from .config import get_settings
 from .db import session_factory
-from .routers import ai, auth, documents, storage_local
+from .routers import ai, auth, documents, notes, storage_local
 from .security import require_user
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -48,6 +48,7 @@ def create_app() -> FastAPI:
     app.include_router(auth.protected)
     app.include_router(documents.router, dependencies=protected)
     app.include_router(ai.router, dependencies=protected)
+    app.include_router(notes.router, dependencies=protected)
     app.include_router(storage_local.router, dependencies=protected)
 
     @app.get("/api/health")
@@ -58,7 +59,8 @@ def create_app() -> FastAPI:
 
     @app.exception_handler(RequestValidationError)
     async def validation_handler(request: Request, exc: RequestValidationError):
-        return JSONResponse(status_code=422, content={"detail": "Dados inválidos na requisição.", "errors": exc.errors()[:5]})
+        errors = [{"loc": [str(x) for x in e.get("loc", [])], "msg": str(e.get("msg", ""))} for e in exc.errors()[:5]]
+        return JSONResponse(status_code=422, content={"detail": "Dados inválidos na requisição.", "errors": errors})
 
     @app.middleware("http")
     async def security_headers(request: Request, call_next):
@@ -69,6 +71,7 @@ def create_app() -> FastAPI:
             f"connect-src 'self' {storage_origin}; "
             f"frame-src 'self' {storage_origin}; "
             "img-src 'self' data: blob:; "
+            "font-src 'self' data: blob:; "
             "style-src 'self' 'unsafe-inline'; "
             "script-src 'self'; "
             "worker-src 'self' blob:; "
